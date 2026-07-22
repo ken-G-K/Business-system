@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, fmt, monthLabel, RequirePermission } from "../../../components/UI";
+import { PageHeader, Panel, StatCard, Empty, fmt, monthKey, monthLabel, RequirePermission } from "../../../components/UI";
 
 function CashFlowInner() {
   const { sales, purchases, expenses } = useData();
@@ -9,7 +9,7 @@ function CashFlowInner() {
   const monthly = useMemo(() => {
     const map = {};
     const touch = (date) => {
-      const key = String(date).slice(0, 7);
+      const key = monthKey(date);
       if (!map[key]) map[key] = { key, label: monthLabel(date), in: 0, out: 0 };
       return map[key];
     };

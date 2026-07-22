@@ -5,7 +5,7 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, Legend
 } from "recharts";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, fmt, monthLabel, RequirePermission } from "../../../components/UI";
+import { PageHeader, Panel, StatCard, Empty, fmt, monthKey, monthLabel, RequirePermission } from "../../../components/UI";
 
 const PIE_COLORS = ["#2E8B6F", "#C79A3E", "#B43B2F"];
 
@@ -24,7 +24,7 @@ function DashboardInner() {
   const monthlyTrend = useMemo(() => {
     const map = {};
     sales.forEach((s) => {
-      const key = String(s.date).slice(0, 7);
+      const key = monthKey(s.date);
       if (!map[key]) map[key] = { key, label: monthLabel(s.date), revenue: 0, profit: 0 };
       map[key].revenue += Number(s.total);
       map[key].profit += Number(s.profit);
