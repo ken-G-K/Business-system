@@ -22,6 +22,7 @@ export function DataProvider({ user, config, children }) {
   const [sales, setSales] = useState([]);
   const [purchases, setPurchases] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [capitalEntries, setCapitalEntries] = useState([]);
   const [users, setUsers] = useState([]);
   const [staffNames, setStaffNames] = useState([]);
   const [toast, setToast] = useState("");
@@ -32,7 +33,7 @@ export function DataProvider({ user, config, children }) {
   }, []);
 
   const refreshAll = useCallback(async () => {
-    const [p, b, c, s, sl, pu, ex, sn] = await Promise.all([
+    const [p, b, c, s, sl, pu, ex, sn, ce] = await Promise.all([
       jsonFetch("/api/products"),
       jsonFetch("/api/branches"),
       jsonFetch("/api/customers"),
@@ -41,9 +42,10 @@ export function DataProvider({ user, config, children }) {
       jsonFetch("/api/purchases"),
       jsonFetch("/api/expenses"),
       jsonFetch("/api/staff-names"),
+      jsonFetch("/api/capital"),
     ]);
     setProducts(p); setBranches(b); setCustomers(c); setSuppliers(s);
-    setSales(sl); setPurchases(pu); setExpenses(ex); setStaffNames(sn);
+    setSales(sl); setPurchases(pu); setExpenses(ex); setStaffNames(sn); setCapitalEntries(ce);
     if (user.isAdmin) {
       const u = await jsonFetch("/api/users");
       setUsers(u);
@@ -56,7 +58,7 @@ export function DataProvider({ user, config, children }) {
 
   const value = {
     user, config, loading,
-    products, branches, customers, suppliers, sales, purchases, expenses, users, staffNames,
+    products, branches, customers, suppliers, sales, purchases, expenses, users, staffNames, capitalEntries,
     toast, notify,
     refreshAll,
 
@@ -106,6 +108,9 @@ export function DataProvider({ user, config, children }) {
 
     async addExpense(data) { const row = await jsonFetch("/api/expenses", { method: "POST", body: JSON.stringify(data) }); setExpenses((p) => [row, ...p]); notify("Expense recorded."); return row; },
     async deleteExpense(id) { await jsonFetch(`/api/expenses/${id}`, { method: "DELETE" }); setExpenses((p) => p.filter((x) => x.id !== id)); },
+
+    async addCapitalEntry(data) { const row = await jsonFetch("/api/capital", { method: "POST", body: JSON.stringify(data) }); setCapitalEntries((p) => [row, ...p]); notify(data.type === "contribution" ? "Contribution recorded." : "Drawing recorded."); return row; },
+    async deleteCapitalEntry(id) { await jsonFetch(`/api/capital/${id}`, { method: "DELETE" }); setCapitalEntries((p) => p.filter((x) => x.id !== id)); },
 
     async addUser(data) { const row = await jsonFetch("/api/users", { method: "POST", body: JSON.stringify(data) }); setUsers((p) => [...p, row]); notify("Staff account created."); return row; },
     async updateUser(id, data) { const row = await jsonFetch(`/api/users/${id}`, { method: "PATCH", body: JSON.stringify(data) }); setUsers((p) => p.map((u) => u.id === id ? row : u)); notify("Staff account updated."); return row; },
