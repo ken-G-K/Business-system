@@ -12,13 +12,14 @@ export default function QuotePrintPage() {
 
   const branch = branches.find((b) => b.id === q.branchId);
   const customer = customers.find((c) => c.id === q.customerId);
-  const total = q.items.reduce((s, it) => s + Number(it.qty) * Number(it.unitPrice), 0);
+  const items = q.items || [];
+  const total = items.reduce((s, it) => s + Number(it.qty) * Number(it.unitPrice), 0);
 
   const waLink = q.customerPhone ? (() => {
     const lines = [
       `Quotation from ${config?.businessName || "us"}`,
       `Date: ${fmtDate(q.date)}`,
-      ...q.items.map((it) => `${it.qty} x ${products.find((p) => p.id === it.productId)?.name || "Item"} @ ${fmt(it.unitPrice)} = ${fmt(it.qty * it.unitPrice)}`),
+      ...items.map((it) => `${it.qty} x ${products.find((p) => p.id === it.productId)?.name || "Item"} @ ${fmt(it.unitPrice)} = ${fmt(it.qty * it.unitPrice)}`),
       `Total: ${fmt(total)}`,
       "This is a quotation, not an invoice — no payment is due yet.",
     ];
@@ -58,7 +59,7 @@ export default function QuotePrintPage() {
           <table className="data-table">
             <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
             <tbody>
-              {q.items.map((it) => (
+              {items.map((it) => (
                 <tr key={it.id}>
                   <td>{products.find((p) => p.id === it.productId)?.name || "—"}</td>
                   <td className="num">{it.qty}</td>

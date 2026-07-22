@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, StatCard, Empty, fmt, RequirePermission } from "../../../components/UI";
 
 function CreditorsInner() {
   const { purchases, suppliers } = useData();
@@ -22,7 +22,7 @@ function CreditorsInner() {
 
   return (
     <div>
-      <PageHeader title="Creditors Report" sub="What you owe suppliers on credit purchases." />
+      <PageHeader title="Creditors Report" sub="What you owe suppliers on credit purchases." actions={<PrintButton />} />
       <div className="stat-grid" style={{ marginBottom: 16 }}>
         <StatCard label="Total Owed" value={fmt(total)} tone="warn" />
         <StatCard label="Suppliers Owed" value={rows.length} />

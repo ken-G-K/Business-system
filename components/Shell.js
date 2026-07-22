@@ -67,7 +67,12 @@ export default function Shell({ children }) {
           <button className="nav-logout" onClick={logout}>Sign out</button>
         </div>
       </aside>
-      <main className="main">{children}</main>
+      <main className="main">
+        <div className="print-letterhead">
+          {config?.businessName || "Business"} — Report generated {new Date().toLocaleString()}
+        </div>
+        {children}
+      </main>
     </div>
   );
 }

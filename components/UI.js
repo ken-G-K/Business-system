@@ -69,18 +69,25 @@ export function RequirePermission({ moduleId, children }) {
   return children;
 }
 
-export function PageHeader({ title, sub }) {
+export function PageHeader({ title, sub, actions }) {
   return (
-    <div className="page-header">
-      <h1>{title}</h1>
-      <p>{sub}</p>
+    <div className="page-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+      <div>
+        <h1>{title}</h1>
+        <p>{sub}</p>
+      </div>
+      {actions && <div className="no-print" style={{ flexShrink: 0 }}>{actions}</div>}
     </div>
   );
 }
 
-export function Panel({ title, children }) {
+export function PrintButton({ label = "Print / Save as PDF" }) {
+  return <button type="button" className="btn-primary" onClick={() => window.print()}>{label}</button>;
+}
+
+export function Panel({ title, children, className = "" }) {
   return (
-    <div className="panel">
+    <div className={`panel ${className}`}>
       <div className="panel-title">{title}</div>
       <div className="panel-body">{children}</div>
     </div>

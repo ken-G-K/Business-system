@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
 
 function BranchPerfInner() {
   const { sales, branches } = useData();
@@ -19,7 +19,7 @@ function BranchPerfInner() {
 
   return (
     <div>
-      <PageHeader title="Branch Performance" sub="Sales and profit by branch." />
+      <PageHeader title="Branch Performance" sub="Sales and profit by branch." actions={<PrintButton />} />
       <Panel title="Branches">
         {rows.length === 0 ? <Empty text="No sales recorded yet." /> : (
           <table className="data-table">

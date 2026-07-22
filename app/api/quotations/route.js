@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "../../../lib/db";
 import { camelize } from "../../../lib/serialize";
 import { requireUser, requirePermission } from "../../../lib/apiAuth";
+import { fetchQuotationWithItems } from "../../../lib/quotationHelpers";
 
 export async function GET() {
   const { error } = await requireUser();
@@ -40,21 +41,23 @@ export async function POST(req) {
   }
 
   try {
-    const result = await sql.begin(async (tx) => {
+    let quotationId;
+    await sql.begin(async (tx) => {
       const [quotation] = await tx`
         insert into quotations (date, branch_id, customer_id, customer_phone, notes, status)
         values (${date}, ${branchId || null}, ${customerId || null}, ${customerPhone || null}, ${notes || null}, 'Sent')
         returning *
       `;
+      quotationId = quotation.id;
       for (const item of items) {
         await tx`
           insert into quotation_items (quotation_id, product_id, qty, unit_price)
-          values (${quotation.id}, ${item.productId}, ${item.qty}, ${item.unitPrice})
+          values (${quotationId}, ${item.productId}, ${item.qty}, ${item.unitPrice})
         `;
       }
-      return quotation;
     });
-    return NextResponse.json(camelize(result));
+    const full = await fetchQuotationWithItems(quotationId);
+    return NextResponse.json(camelize(full));
   } catch (e) {
     return NextResponse.json({ error: e.message || "Could not create quotation." }, { status: 400 });
   }

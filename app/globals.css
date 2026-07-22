@@ -205,9 +205,15 @@ a { color: inherit; }
 .theme-swatch.selected { border-color: var(--accent); background: #FAFAF8; }
 .theme-swatch-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
 
+.print-letterhead { display: none; }
+
 @media print {
   .sidebar, .toast, .no-print { display: none !important; }
   .main { padding: 0 !important; }
   .app-shell { display: block !important; }
-  .panel { border: none !important; }
+  .panel { border: none !important; page-break-inside: avoid; }
+  .print-letterhead {
+    display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px;
+  }
 }

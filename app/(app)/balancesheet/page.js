@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, fmt, RequirePermission } from "../../../components/UI";
 
 function BalanceSheetInner() {
   const { sales, purchases, expenses, products, capitalEntries } = useData();
@@ -35,7 +35,7 @@ function BalanceSheetInner() {
 
   return (
     <div>
-      <PageHeader title="Balance Sheet" sub="What the business owns, owes, and is worth right now." />
+      <PageHeader title="Balance Sheet" sub="What the business owns, owes, and is worth right now." actions={<PrintButton />} />
 
       <div className="two-col align-top">
         <Panel title="Assets">

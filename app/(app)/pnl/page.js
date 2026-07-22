@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Field, Empty, fmt, dateKey, todayISO, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Field, Empty, fmt, dateKey, todayISO, RequirePermission } from "../../../components/UI";
 
 function firstOfMonth() {
   const d = new Date();
@@ -39,9 +39,9 @@ function ProfitLossInner() {
 
   return (
     <div>
-      <PageHeader title="Profit & Loss Statement" sub={`Revenue, cost of goods, and expenses — ${rangeLabel}.`} />
+      <PageHeader title="Profit & Loss Statement" sub={`Revenue, cost of goods, and expenses — ${rangeLabel}.`} actions={<PrintButton />} />
 
-      <Panel title="Date Range">
+      <Panel title="Date Range" className="no-print">
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" }}>
           <Field label="From"><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
           <Field label="To"><input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>

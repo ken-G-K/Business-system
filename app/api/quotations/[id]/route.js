@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "../../../../lib/db";
 import { camelize } from "../../../../lib/serialize";
 import { requirePermission } from "../../../../lib/apiAuth";
+import { fetchQuotationWithItems } from "../../../../lib/quotationHelpers";
 
 export async function PATCH(req, { params }) {
   const { error } = await requirePermission("quotations");
@@ -19,8 +20,9 @@ export async function PATCH(req, { params }) {
     if (!["Draft", "Sent", "Rejected"].includes(body.status)) {
       return NextResponse.json({ error: "Use the approve endpoint to approve a quotation." }, { status: 400 });
     }
-    const rows = await sql`update quotations set status = ${body.status} where id = ${params.id} returning *`;
-    return NextResponse.json(camelize(rows[0]));
+    await sql`update quotations set status = ${body.status} where id = ${params.id}`;
+    const full = await fetchQuotationWithItems(params.id);
+    return NextResponse.json(camelize(full));
   }
 
   // Full edit: header fields + replace all line items.
@@ -34,13 +36,12 @@ export async function PATCH(req, { params }) {
       }
     }
     try {
-      const result = await sql.begin(async (tx) => {
-        const [updated] = await tx`
+      await sql.begin(async (tx) => {
+        await tx`
           update quotations set
             date = ${body.date}, branch_id = ${body.branchId || null}, customer_id = ${body.customerId || null},
             customer_phone = ${body.customerPhone || null}, notes = ${body.notes || null}
           where id = ${params.id}
-          returning *
         `;
         await tx`delete from quotation_items where quotation_id = ${params.id}`;
         for (const item of body.items) {
@@ -49,9 +50,9 @@ export async function PATCH(req, { params }) {
             values (${params.id}, ${item.productId}, ${item.qty}, ${item.unitPrice})
           `;
         }
-        return updated;
       });
-      return NextResponse.json(camelize(result));
+      const full = await fetchQuotationWithItems(params.id);
+      return NextResponse.json(camelize(full));
     } catch (e) {
       return NextResponse.json({ error: e.message || "Could not update quotation." }, { status: 400 });
     }

@@ -5,7 +5,7 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, Legend
 } from "recharts";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, fmt, monthKey, monthLabel, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, StatCard, Empty, fmt, monthKey, monthLabel, RequirePermission } from "../../../components/UI";
 
 const PIE_COLORS = ["#2E8B6F", "#C79A3E", "#B43B2F"];
 
@@ -64,7 +64,7 @@ function DashboardInner() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" sub="All figures pull live from Sales, Purchases, Expenses & Debtors." />
+      <PageHeader title="Dashboard" sub="All figures pull live from Sales, Purchases, Expenses & Debtors." actions={<PrintButton />} />
       <div className="stat-grid">
         <StatCard label="Total Sales Revenue" value={fmt(totals.revenue)} />
         <StatCard label="Total Gross Profit" value={fmt(totals.grossProfit)} tone="accent" />

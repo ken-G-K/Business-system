@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, fmtDate, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, fmtDate, RequirePermission } from "../../../components/UI";
 
 function StatementInner() {
   const { sales, customers, products } = useData();
@@ -14,8 +14,8 @@ function StatementInner() {
 
   return (
     <div>
-      <PageHeader title="Statement of Account" sub="Full transaction history for a single customer." />
-      <Panel title="Select Customer">
+      <PageHeader title="Statement of Account" sub="Full transaction history for a single customer." actions={<PrintButton />} />
+      <Panel title="Select Customer" className="no-print">
         <select className="select-wide" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
           <option value="">Choose a customer…</option>
           {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

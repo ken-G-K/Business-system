@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, daysSince, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, daysSince, RequirePermission } from "../../../components/UI";
 
 function AgingInner() {
   const { sales, customers } = useData();
@@ -28,7 +28,7 @@ function AgingInner() {
 
   return (
     <div>
-      <PageHeader title="Customer Aging" sub="How long each customer's balance has been outstanding." />
+      <PageHeader title="Customer Aging" sub="How long each customer's balance has been outstanding." actions={<PrintButton />} />
       <Panel title="Aging Buckets">
         {rows.length === 0 ? <Empty text="No outstanding balances to age." /> : (
           <table className="data-table">

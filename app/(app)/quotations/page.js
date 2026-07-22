@@ -38,7 +38,7 @@ function QuotationsInner() {
     setEditingId(q.id);
     setForm({
       date: q.date, branchId: q.branchId || "", customerId: q.customerId || "", customerPhone: q.customerPhone || "",
-      notes: q.notes || "", items: q.items.map((it) => ({ productId: it.productId, qty: it.qty, unitPrice: it.unitPrice })),
+      notes: q.notes || "", items: (q.items || []).map((it) => ({ productId: it.productId, qty: it.qty, unitPrice: it.unitPrice })),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -154,7 +154,8 @@ function QuotationsInner() {
 function QuotationCard({ q, productMap, branchMap, customerMap, onEdit, onReject, onDelete, onApprove }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const total = q.items.reduce((s, it) => s + Number(it.qty) * Number(it.unitPrice), 0);
+  const items = q.items || [];
+  const total = items.reduce((s, it) => s + Number(it.qty) * Number(it.unitPrice), 0);
   const statusPillClass = q.status === "Approved" ? "pill-paid" : q.status === "Rejected" ? "pill-unpaid" : "pill-partial";
 
   async function handleApprove() {
@@ -171,7 +172,7 @@ function QuotationCard({ q, productMap, branchMap, customerMap, onEdit, onReject
             {branchMap[q.branchId]?.name || "—"} · {q.customerId ? customerMap[q.customerId]?.name : "Walk-in"}
             <span className={`pill ${statusPillClass}`} style={{ marginLeft: 8 }}>{q.status}</span>
           </div>
-          <div className="user-card-meta">{fmtDate(q.date)} · {q.items.length} item(s) · Total {fmt(total)}</div>
+          <div className="user-card-meta">{fmtDate(q.date)} · {items.length} item(s) · Total {fmt(total)}</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Link href={`/quote/${q.id}`} className="link-send">Print</Link>
@@ -191,7 +192,7 @@ function QuotationCard({ q, productMap, branchMap, customerMap, onEdit, onReject
       <table className="mini-table" style={{ marginTop: 6 }}>
         <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
         <tbody>
-          {q.items.map((it) => (
+          {items.map((it) => (
             <tr key={it.id}>
               <td>{productMap[it.productId]?.name || "—"}</td>
               <td className="num">{it.qty}</td>

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Field, StatCard, Empty, fmt, fmtDate, todayISO, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Field, StatCard, Empty, fmt, fmtDate, todayISO, RequirePermission } from "../../../components/UI";
 
 function CapitalInner() {
   const { capitalEntries, addCapitalEntry, deleteCapitalEntry } = useData();
@@ -33,7 +33,7 @@ function CapitalInner() {
 
   return (
     <div>
-      <PageHeader title="Capital & Drawings" sub="Money you've personally put into the business, or taken out of it." />
+      <PageHeader title="Capital & Drawings" sub="Money you've personally put into the business, or taken out of it." actions={<PrintButton />} />
 
       <div className="stat-grid">
         <StatCard label="Total Contributed" value={fmt(totals.contributions)} tone="accent" />

@@ -1,12 +1,12 @@
 "use client";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
 
 function InventoryInner() {
   const { products } = useData();
   return (
     <div>
-      <PageHeader title="Inventory" sub="Stock updates automatically from Sales and Purchases." />
+      <PageHeader title="Inventory" sub="Stock updates automatically from Sales and Purchases." actions={<PrintButton />} />
       <Panel title="Stock Levels">
         {products.length === 0 ? <Empty text="No products set up yet — add some under Setup." /> : (
           <table className="data-table">

@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
 
 function TopProductsInner() {
   const { sales, products } = useData();
@@ -20,7 +20,7 @@ function TopProductsInner() {
 
   return (
     <div>
-      <PageHeader title="Top Products" sub="Ranked by total sales value." />
+      <PageHeader title="Top Products" sub="Ranked by total sales value." actions={<PrintButton />} />
       <Panel title="Product Performance">
         {rows.length === 0 ? <Empty text="No sales recorded yet." /> : (
           <>

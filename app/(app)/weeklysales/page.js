@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from "recharts";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, fmt, fmtDate, dateKey, todayISO, weekRange, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, StatCard, Empty, fmt, fmtDate, dateKey, todayISO, weekRange, RequirePermission } from "../../../components/UI";
 
 function WeeklySalesInner() {
   const { sales } = useData();
@@ -37,8 +37,8 @@ function WeeklySalesInner() {
 
   return (
     <div>
-      <PageHeader title="Weekly Sales Report" sub="Monday through Sunday, day by day." />
-      <Panel title={`Week of ${fmtDate(days[0])} — ${fmtDate(days[6])}`}>
+      <PageHeader title="Weekly Sales Report" sub="Monday through Sunday, day by day." actions={<PrintButton />} />
+      <Panel title={`Week of ${fmtDate(days[0])} — ${fmtDate(days[6])}`} className="no-print">
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <button className="btn-primary" type="button" onClick={() => shiftWeek(-7)}>← Previous Week</button>
           <button className="btn-primary" type="button" onClick={() => setAnchorDate(todayISO())}>This Week</button>

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, fmt, monthKey, monthLabel, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, StatCard, Empty, fmt, monthKey, monthLabel, RequirePermission } from "../../../components/UI";
 
 function CashFlowInner() {
   const { sales, purchases, expenses } = useData();
@@ -24,7 +24,7 @@ function CashFlowInner() {
 
   return (
     <div>
-      <PageHeader title="Cash Flow" sub="Actual cash movement — money received and money paid out." />
+      <PageHeader title="Cash Flow" sub="Actual cash movement — money received and money paid out." actions={<PrintButton />} />
       <div className="stat-grid" style={{ marginBottom: 16 }}>
         <StatCard label="Total Cash In" value={fmt(cashIn)} tone="accent" />
         <StatCard label="Total Cash Out" value={fmt(cashOut)} tone="danger" />

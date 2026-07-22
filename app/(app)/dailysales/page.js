@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, StatCard, Empty, StatusPill, fmt, dateKey, todayISO, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, StatCard, Empty, StatusPill, fmt, fmtDate, dateKey, todayISO, RequirePermission } from "../../../components/UI";
 
 function DailySalesInner() {
   const { sales, products, branches } = useData();
@@ -30,8 +30,8 @@ function DailySalesInner() {
 
   return (
     <div>
-      <PageHeader title="Daily Sales Report" sub="Every sale recorded on a single day." />
-      <Panel title="Choose a Day">
+      <PageHeader title="Daily Sales Report" sub={`Every sale recorded on ${fmtDate(date)}.`} actions={<PrintButton />} />
+      <Panel title="Choose a Day" className="no-print">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 13.5 }} />
       </Panel>
 

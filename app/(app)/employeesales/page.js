@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
 
 function EmployeeSalesInner() {
   const { sales, staffNames } = useData();
@@ -19,7 +19,7 @@ function EmployeeSalesInner() {
 
   return (
     <div>
-      <PageHeader title="Employee Sales" sub="Performance by salesperson." />
+      <PageHeader title="Employee Sales" sub="Performance by salesperson." actions={<PrintButton />} />
       <Panel title="Staff">
         {rows.length === 0 ? <Empty text="No sales recorded yet." /> : (
           <table className="data-table">

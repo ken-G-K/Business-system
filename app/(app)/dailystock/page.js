@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, dateKey, todayISO, RequirePermission } from "../../../components/UI";
+import { PageHeader, PrintButton, Panel, Empty, fmt, fmtDate, dateKey, todayISO, RequirePermission } from "../../../components/UI";
 
 // Historical stock isn't stored day-by-day — it's reconstructed by taking
 // today's live stock figure and undoing every sale/purchase that happened
@@ -36,8 +36,8 @@ function DailyStockInner() {
 
   return (
     <div>
-      <PageHeader title="Daily Stock Report" sub="Opening stock, movement, and closing stock for a chosen day." />
-      <Panel title="Choose a Day">
+      <PageHeader title="Daily Stock Report" sub={`Opening stock, movement, and closing stock for ${fmtDate(date)}.`} actions={<PrintButton />} />
+      <Panel title="Choose a Day" className="no-print">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: "8px 10px", border: "1px solid var(--line)", borderRadius: 6, fontSize: 13.5 }} />
         {isToday && <span className="muted" style={{ marginLeft: 10, fontSize: 12.5 }}>Showing today — closing stock matches your live Inventory page.</span>}
       </Panel>

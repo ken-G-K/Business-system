@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "../../../../../lib/db";
 import { camelize } from "../../../../../lib/serialize";
 import { requirePermission } from "../../../../../lib/apiAuth";
+import { fetchQuotationWithItems } from "../../../../../lib/quotationHelpers";
 
 // Approving a quotation turns it into real, stock-committed sales — one row
 // per line item, all sharing one invoice_id. No payment is collected here;
@@ -44,14 +45,13 @@ export async function POST(req, { params }) {
         createdSales.push(sale);
       }
 
-      const [updatedQuotation] = await tx`
-        update quotations set status = 'Approved', invoice_id = ${invoiceId} where id = ${quotation.id} returning *
-      `;
+      await tx`update quotations set status = 'Approved', invoice_id = ${invoiceId} where id = ${quotation.id}`;
 
-      return { quotation: updatedQuotation, sales: createdSales, invoiceId };
+      return { sales: createdSales, invoiceId };
     });
 
-    return NextResponse.json(camelize(result));
+    const fullQuotation = await fetchQuotationWithItems(params.id);
+    return NextResponse.json({ quotation: camelize(fullQuotation), sales: camelize(result.sales), invoiceId: result.invoiceId });
   } catch (e) {
     return NextResponse.json({ error: e.message || "Could not approve quotation." }, { status: 400 });
   }
