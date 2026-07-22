@@ -2,26 +2,25 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useData } from "../../../../components/DataContext";
-import { PageHeader, Panel, Empty, StatusPill, fmt, fmtDate, digitsOnly } from "../../../../components/UI";
+import { PageHeader, Panel, Field, Empty, StatusPill, fmt, fmtDate, todayISO, digitsOnly } from "../../../../components/UI";
 
 export default function InvoicePage() {
   const { invoiceId } = useParams();
-  const { products, branches, customers, config } = useData();
-  const [rows, setRows] = useState(null);
-  const [error, setError] = useState("");
+  const { sales, products, branches, customers, config, confirmInvoice, addPayment } = useData();
+  const [payments, setPayments] = useState([]);
+  const [loadingPayments, setLoadingPayments] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+
+  const rows = sales.filter((s) => s.invoiceId === invoiceId);
 
   useEffect(() => {
-    fetch(`/api/invoice/${invoiceId}`)
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Could not load invoice.");
-        setRows(data);
-      })
-      .catch((e) => setError(e.message));
+    fetch(`/api/invoice/${invoiceId}/payments`)
+      .then((res) => res.json())
+      .then(setPayments)
+      .finally(() => setLoadingPayments(false));
   }, [invoiceId]);
 
-  if (error) return <div><PageHeader title="Invoice" sub="" /><Empty text={error} /></div>;
-  if (!rows) return <Empty text="Loading invoice…" />;
+  if (rows.length === 0) return <Empty text="Invoice not found." />;
 
   const first = rows[0];
   const branch = branches.find((b) => b.id === first.branchId);
@@ -29,6 +28,36 @@ export default function InvoicePage() {
   const total = rows.reduce((s, r) => s + Number(r.total), 0);
   const paid = rows.reduce((s, r) => s + Number(r.amountPaid), 0);
   const outstanding = rows.reduce((s, r) => s + Number(r.outstanding), 0);
+
+  async function handleConfirm() {
+    setConfirming(true);
+    try { await confirmInvoice(invoiceId); } finally { setConfirming(false); }
+  }
+
+  if (!first.invoiced) {
+    return (
+      <div>
+        <PageHeader title="Sale" sub="This order hasn't been confirmed as an invoice yet — no payment can be recorded until it is." />
+        <Panel title="Items">
+          <table className="data-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{products.find((p) => p.id === r.productId)?.name || "—"}</td>
+                  <td className="num">{r.qty}</td>
+                  <td className="num">{fmt(r.unitPrice)}</td>
+                  <td className="num">{fmt(r.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="form-total">Total: <strong>{fmt(total)}</strong></div>
+          <button className="btn-primary" onClick={handleConfirm} disabled={confirming}>{confirming ? "Confirming…" : "Confirm as Invoice"}</button>
+        </Panel>
+      </div>
+    );
+  }
 
   const waLink = first.customerPhone ? (() => {
     const lines = [
@@ -95,6 +124,70 @@ export default function InvoicePage() {
           <div style={{ marginTop: 10, textAlign: "right" }}><StatusPill status={first.paymentStatus} /></div>
         </div>
       </Panel>
+
+      <div className="no-print">
+        {outstanding > 0.01 && <AddPaymentForm invoiceId={invoiceId} outstanding={outstanding} onAdd={addPayment} onLogged={(p) => setPayments((prev) => [p, ...prev])} />}
+
+        <Panel title="Payment History">
+          {loadingPayments ? <Empty text="Loading…" /> : payments.length === 0 ? <Empty text="No payments recorded yet." /> : (
+            <table className="data-table">
+              <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Notes</th></tr></thead>
+              <tbody>
+                {payments.map((p) => (
+                  <tr key={p.id}>
+                    <td>{fmtDate(p.date)}</td>
+                    <td className="num">{fmt(p.amount)}</td>
+                    <td className="muted">{p.method || "—"}</td>
+                    <td className="muted">{p.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </Panel>
+      </div>
     </div>
+  );
+}
+
+function AddPaymentForm({ invoiceId, outstanding, onAdd, onLogged }) {
+  const [date, setDate] = useState(todayISO());
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("Cash");
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    setError("");
+    if (!amount || Number(amount) <= 0) return setError("Enter a valid amount.");
+    setSaving(true);
+    try {
+      const result = await onAdd(invoiceId, { date, amount: Number(amount), method, notes });
+      onLogged(result.payment);
+      setAmount(""); setNotes("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Panel title="Record a Payment">
+      <form className="form-grid" onSubmit={submit} style={{ maxWidth: 360 }}>
+        <Field label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        <Field label={`Amount (balance due: ${fmt(outstanding)})`}><input type="number" min="0" max={outstanding} value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+        <Field label="Method">
+          <select value={method} onChange={(e) => setMethod(e.target.value)}>
+            <option>Cash</option><option>M-Pesa</option><option>Card</option><option>Bank Transfer</option>
+          </select>
+        </Field>
+        <Field label="Notes"><input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+        {error && <div className="form-error">{error}</div>}
+        <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Recording…" : "Record Payment"}</button>
+      </form>
+    </Panel>
   );
 }

@@ -120,17 +120,30 @@ export function DataProvider({ user, config: initialConfig, children }) {
     async deleteCapitalEntry(id) { await jsonFetch(`/api/capital/${id}`, { method: "DELETE" }); setCapitalEntries((p) => p.filter((x) => x.id !== id)); },
 
     async addQuotation(data) { const row = await jsonFetch("/api/quotations", { method: "POST", body: JSON.stringify(data) }); setQuotations((p) => [row, ...p]); notify("Quotation created."); return row; },
+    async editQuotation(id, data) { const row = await jsonFetch(`/api/quotations/${id}`, { method: "PATCH", body: JSON.stringify(data) }); setQuotations((p) => p.map((q) => q.id === id ? row : q)); notify("Quotation updated."); return row; },
     async updateQuotationStatus(id, status) { const row = await jsonFetch(`/api/quotations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }); setQuotations((p) => p.map((q) => q.id === id ? row : q)); notify(`Quotation marked ${status}.`); return row; },
     async deleteQuotation(id) { await jsonFetch(`/api/quotations/${id}`, { method: "DELETE" }); setQuotations((p) => p.filter((x) => x.id !== id)); },
-    async approveQuotation(id, payload) {
-      const result = await jsonFetch(`/api/quotations/${id}/approve`, { method: "POST", body: JSON.stringify(payload) });
+    async approveQuotation(id) {
+      const result = await jsonFetch(`/api/quotations/${id}/approve`, { method: "POST" });
       setQuotations((p) => p.map((q) => q.id === id ? result.quotation : q));
       setSales((p) => [...result.sales, ...p]);
       setProducts((p) => p.map((pr) => {
         const sold = result.sales.filter((s) => s.productId === pr.id).reduce((sum, s) => sum + Number(s.qty), 0);
         return sold ? { ...pr, stock: pr.stock - sold } : pr;
       }));
-      notify("Quotation approved — sale recorded and invoice generated.");
+      notify("Quotation approved — recorded as a confirmed sale.");
+      return result;
+    },
+    async confirmInvoice(invoiceId) {
+      const updatedSales = await jsonFetch(`/api/invoice/${invoiceId}/confirm`, { method: "POST" });
+      setSales((p) => p.map((s) => updatedSales.find((u) => u.id === s.id) || s));
+      notify("Confirmed as an invoice.");
+      return updatedSales;
+    },
+    async addPayment(invoiceId, data) {
+      const result = await jsonFetch(`/api/invoice/${invoiceId}/payments`, { method: "POST", body: JSON.stringify(data) });
+      setSales((p) => p.map((s) => result.sales.find((u) => u.id === s.id) || s));
+      notify("Payment recorded.");
       return result;
     },
 
