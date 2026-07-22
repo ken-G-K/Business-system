@@ -9,7 +9,7 @@ function SetupInner() {
     <div>
       <PageHeader title="Products & Lists" sub="Manage the master data everything else pulls from." />
       <div className="pill-tabs">
-        {[["products", "Products"], ["branches", "Branches"], ["customers", "Customers"], ["suppliers", "Suppliers"], ["business", "Business Name"]].map(([id, label]) => (
+        {[["products", "Products"], ["branches", "Branches"], ["customers", "Customers"], ["suppliers", "Suppliers"], ["business", "Business & Appearance"]].map(([id, label]) => (
           <button key={id} className={`pill-tab ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -136,10 +136,19 @@ function SimpleSetup({ title, resource, nameLabel, hasPhone }) {
   );
 }
 
+const THEMES = [
+  { id: "ledger", label: "Ledger Green", swatch: "#2E8B6F" },
+  { id: "ocean", label: "Ocean Blue", swatch: "#2E7DB8" },
+  { id: "sunset", label: "Sunset Amber", swatch: "#C1622B" },
+  { id: "orchid", label: "Orchid Purple", swatch: "#7E4FA3" },
+  { id: "slate", label: "Slate Mono", swatch: "#4A4A4A" },
+];
+
 function BusinessNameSetup() {
-  const { config, updateBusinessName } = useData();
+  const { config, updateBusinessName, updateTheme } = useData();
   const [name, setName] = useState(config?.businessName || "");
   const [saving, setSaving] = useState(false);
+  const [themeSaving, setThemeSaving] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -147,13 +156,38 @@ function BusinessNameSetup() {
     try { await updateBusinessName(name); } finally { setSaving(false); }
   }
 
+  async function pickTheme(id) {
+    if (id === config?.theme || themeSaving) return;
+    setThemeSaving(true);
+    try { await updateTheme(id); } finally { setThemeSaving(false); }
+  }
+
   return (
-    <Panel title="Business Name">
-      <form className="form-grid" onSubmit={submit} style={{ maxWidth: 360 }}>
-        <Field label="Shown on login & sidebar"><input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
-      </form>
-    </Panel>
+    <div className="two-col align-top">
+      <Panel title="Business Name">
+        <form className="form-grid" onSubmit={submit}>
+          <Field label="Shown on login & sidebar"><input value={name} onChange={(e) => setName(e.target.value)} /></Field>
+          <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Saving…" : "Save"}</button>
+        </form>
+      </Panel>
+      <Panel title="Theme">
+        <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 0 }}>Applies for everyone using this system.</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {THEMES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`theme-swatch ${config?.theme === t.id ? "selected" : ""}`}
+              onClick={() => pickTheme(t.id)}
+              disabled={themeSaving}
+            >
+              <span className="theme-swatch-dot" style={{ background: t.swatch }} />
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </Panel>
+    </div>
   );
 }
 

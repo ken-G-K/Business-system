@@ -1,26 +1,55 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useData } from "../../../components/DataContext";
-import { PageHeader, Panel, Empty, fmt, RequirePermission } from "../../../components/UI";
+import { PageHeader, Panel, Field, Empty, fmt, dateKey, todayISO, RequirePermission } from "../../../components/UI";
+
+function firstOfMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+}
 
 function ProfitLossInner() {
   const { sales, expenses } = useData();
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
-  const revenue = sales.reduce((s, x) => s + Number(x.total), 0);
-  const cogs = sales.reduce((s, x) => s + Number(x.costTotal), 0);
+  const inRange = (d) => {
+    const k = dateKey(d);
+    if (from && k < from) return false;
+    if (to && k > to) return false;
+    return true;
+  };
+
+  const filteredSales = useMemo(() => sales.filter((s) => inRange(s.date)), [sales, from, to]);
+  const filteredExpenses = useMemo(() => expenses.filter((e) => inRange(e.date)), [expenses, from, to]);
+
+  const revenue = filteredSales.reduce((s, x) => s + Number(x.total), 0);
+  const cogs = filteredSales.reduce((s, x) => s + Number(x.costTotal), 0);
   const grossProfit = revenue - cogs;
-  const expenseTotal = expenses.reduce((s, x) => s + Number(x.amount), 0);
+  const expenseTotal = filteredExpenses.reduce((s, x) => s + Number(x.amount), 0);
   const netProfit = grossProfit - expenseTotal;
 
   const expenseByCategory = useMemo(() => {
     const map = {};
-    expenses.forEach((e) => { map[e.category] = (map[e.category] || 0) + Number(e.amount); });
+    filteredExpenses.forEach((e) => { map[e.category] = (map[e.category] || 0) + Number(e.amount); });
     return Object.entries(map).sort((a, b) => b[1] - a[1]);
-  }, [expenses]);
+  }, [filteredExpenses]);
+
+  const rangeLabel = from || to ? `${from ? from : "the beginning"} to ${to ? to : "today"}` : "all time";
 
   return (
     <div>
-      <PageHeader title="Profit & Loss Statement" sub="Revenue, cost of goods, and expenses — all time." />
+      <PageHeader title="Profit & Loss Statement" sub={`Revenue, cost of goods, and expenses — ${rangeLabel}.`} />
+
+      <Panel title="Date Range">
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <Field label="From"><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+          <Field label="To"><input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+          <button className="btn-primary" type="button" onClick={() => { setFrom(firstOfMonth()); setTo(todayISO()); }}>This Month</button>
+          <button className="btn-primary" type="button" onClick={() => { setFrom(""); setTo(""); }}>All Time</button>
+        </div>
+      </Panel>
+
       <Panel title="Summary">
         <table className="ledger-table">
           <tbody>
@@ -33,7 +62,7 @@ function ProfitLossInner() {
         </table>
       </Panel>
       <Panel title="Expenses by Category">
-        {expenseByCategory.length === 0 ? <Empty text="No expenses recorded yet." /> : (
+        {expenseByCategory.length === 0 ? <Empty text="No expenses recorded in this range." /> : (
           <table className="data-table">
             <thead><tr><th>Category</th><th>Amount</th></tr></thead>
             <tbody>{expenseByCategory.map(([cat, amt]) => <tr key={cat}><td>{cat}</td><td className="num">{fmt(amt)}</td></tr>)}</tbody>

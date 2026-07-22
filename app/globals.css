@@ -166,3 +166,48 @@ a { color: inherit; }
 .user-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .user-card-name { font-weight: 600; font-size: 14px; }
 .user-card-meta { font-size: 12px; color: var(--muted); }
+
+/* ---------------------------------------------------------------------- */
+/* Theme presets                                                           */
+/* Each overrides only the color variables from :root above. Applied via   */
+/* a data-theme attribute on <html>, set from the business's saved choice. */
+/* ---------------------------------------------------------------------- */
+
+[data-theme="ledger"] {
+  --bg: #FAFAF8; --panel: #FFFFFF; --sidebar: #132420;
+  --accent: #2E8B6F; --accent-dark: #1F6650;
+}
+
+[data-theme="ocean"] {
+  --bg: #F7FAFB; --panel: #FFFFFF; --sidebar: #0F2A3D;
+  --accent: #2E7DB8; --accent-dark: #1F5C87;
+}
+
+[data-theme="sunset"] {
+  --bg: #FBF8F5; --panel: #FFFFFF; --sidebar: #3A2318;
+  --accent: #C1622B; --accent-dark: #954B1F;
+}
+
+[data-theme="orchid"] {
+  --bg: #FAF8FB; --panel: #FFFFFF; --sidebar: #221530;
+  --accent: #7E4FA3; --accent-dark: #5F3A7D;
+}
+
+[data-theme="slate"] {
+  --bg: #F7F7F7; --panel: #FFFFFF; --sidebar: #1E1E1E;
+  --accent: #4A4A4A; --accent-dark: #2E2E2E;
+}
+
+.theme-swatch {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px;
+  border: 2px solid var(--line); cursor: pointer; font-size: 13px; font-weight: 600; background: #fff;
+}
+.theme-swatch.selected { border-color: var(--accent); background: #FAFAF8; }
+.theme-swatch-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
+
+@media print {
+  .sidebar, .toast, .no-print { display: none !important; }
+  .main { padding: 0 !important; }
+  .app-shell { display: block !important; }
+  .panel { border: none !important; }
+}

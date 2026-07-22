@@ -13,7 +13,8 @@ async function jsonFetch(url, options) {
   return data;
 }
 
-export function DataProvider({ user, config, children }) {
+export function DataProvider({ user, config: initialConfig, children }) {
+  const [config, setConfig] = useState(initialConfig);
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
   const [branches, setBranches] = useState([]);
@@ -23,6 +24,7 @@ export function DataProvider({ user, config, children }) {
   const [purchases, setPurchases] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [capitalEntries, setCapitalEntries] = useState([]);
+  const [quotations, setQuotations] = useState([]);
   const [users, setUsers] = useState([]);
   const [staffNames, setStaffNames] = useState([]);
   const [toast, setToast] = useState("");
@@ -33,7 +35,7 @@ export function DataProvider({ user, config, children }) {
   }, []);
 
   const refreshAll = useCallback(async () => {
-    const [p, b, c, s, sl, pu, ex, sn, ce] = await Promise.all([
+    const [p, b, c, s, sl, pu, ex, sn, ce, qt] = await Promise.all([
       jsonFetch("/api/products"),
       jsonFetch("/api/branches"),
       jsonFetch("/api/customers"),
@@ -43,9 +45,10 @@ export function DataProvider({ user, config, children }) {
       jsonFetch("/api/expenses"),
       jsonFetch("/api/staff-names"),
       jsonFetch("/api/capital"),
+      jsonFetch("/api/quotations"),
     ]);
     setProducts(p); setBranches(b); setCustomers(c); setSuppliers(s);
-    setSales(sl); setPurchases(pu); setExpenses(ex); setStaffNames(sn); setCapitalEntries(ce);
+    setSales(sl); setPurchases(pu); setExpenses(ex); setStaffNames(sn); setCapitalEntries(ce); setQuotations(qt);
     if (user.isAdmin) {
       const u = await jsonFetch("/api/users");
       setUsers(u);
@@ -53,12 +56,16 @@ export function DataProvider({ user, config, children }) {
   }, [user.isAdmin]);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-theme", config?.theme || "ledger");
+  }, [config?.theme]);
+
+  useEffect(() => {
     refreshAll().finally(() => setLoading(false));
   }, [refreshAll]);
 
   const value = {
     user, config, loading,
-    products, branches, customers, suppliers, sales, purchases, expenses, users, staffNames, capitalEntries,
+    products, branches, customers, suppliers, sales, purchases, expenses, users, staffNames, capitalEntries, quotations,
     toast, notify,
     refreshAll,
 
@@ -112,11 +119,35 @@ export function DataProvider({ user, config, children }) {
     async addCapitalEntry(data) { const row = await jsonFetch("/api/capital", { method: "POST", body: JSON.stringify(data) }); setCapitalEntries((p) => [row, ...p]); notify(data.type === "contribution" ? "Contribution recorded." : "Drawing recorded."); return row; },
     async deleteCapitalEntry(id) { await jsonFetch(`/api/capital/${id}`, { method: "DELETE" }); setCapitalEntries((p) => p.filter((x) => x.id !== id)); },
 
+    async addQuotation(data) { const row = await jsonFetch("/api/quotations", { method: "POST", body: JSON.stringify(data) }); setQuotations((p) => [row, ...p]); notify("Quotation created."); return row; },
+    async updateQuotationStatus(id, status) { const row = await jsonFetch(`/api/quotations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }); setQuotations((p) => p.map((q) => q.id === id ? row : q)); notify(`Quotation marked ${status}.`); return row; },
+    async deleteQuotation(id) { await jsonFetch(`/api/quotations/${id}`, { method: "DELETE" }); setQuotations((p) => p.filter((x) => x.id !== id)); },
+    async approveQuotation(id, payload) {
+      const result = await jsonFetch(`/api/quotations/${id}/approve`, { method: "POST", body: JSON.stringify(payload) });
+      setQuotations((p) => p.map((q) => q.id === id ? result.quotation : q));
+      setSales((p) => [...result.sales, ...p]);
+      setProducts((p) => p.map((pr) => {
+        const sold = result.sales.filter((s) => s.productId === pr.id).reduce((sum, s) => sum + Number(s.qty), 0);
+        return sold ? { ...pr, stock: pr.stock - sold } : pr;
+      }));
+      notify("Quotation approved — sale recorded and invoice generated.");
+      return result;
+    },
+
     async addUser(data) { const row = await jsonFetch("/api/users", { method: "POST", body: JSON.stringify(data) }); setUsers((p) => [...p, row]); notify("Staff account created."); return row; },
     async updateUser(id, data) { const row = await jsonFetch(`/api/users/${id}`, { method: "PATCH", body: JSON.stringify(data) }); setUsers((p) => p.map((u) => u.id === id ? row : u)); notify("Staff account updated."); return row; },
     async deleteUser(id) { await jsonFetch(`/api/users/${id}`, { method: "DELETE" }); setUsers((p) => p.filter((x) => x.id !== id)); },
 
-    async updateBusinessName(name) { await jsonFetch("/api/config", { method: "PATCH", body: JSON.stringify({ businessName: name }) }); notify("Business name updated."); },
+    async updateBusinessName(name) {
+      const row = await jsonFetch("/api/config", { method: "PATCH", body: JSON.stringify({ businessName: name }) });
+      setConfig(row);
+      notify("Business name updated.");
+    },
+    async updateTheme(theme) {
+      const row = await jsonFetch("/api/config", { method: "PATCH", body: JSON.stringify({ theme }) });
+      setConfig(row);
+      notify("Theme updated.");
+    },
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
